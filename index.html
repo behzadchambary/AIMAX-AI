@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIMAX AI</title>
+<style>
+:root{
+ --bg:#0b0e16;--panel:#151a27;--panel2:#1d2433;
+ --gold:#c9a96e;--gold2:#e8d2a4;
+ --text:#f4f0e8;--muted:#929bad;
+ --line:#343b4c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Georgia,"Segoe UI",sans-serif;
+}
+button{cursor:pointer;font:inherit}
+header{
+ height:70px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 20px;
+ background:#111622;border-bottom:1px solid var(--line);
+ position:sticky;top:0;z-index:5;
+}
+.logo{font-size:23px;letter-spacing:2px;color:var(--gold2);font-weight:bold}
+.logo small{font-size:10px;display:block;letter-spacing:4px;color:var(--muted)}
+.headerLeft{display:flex;align-items:center;gap:14px}
+.menuBtn{
+ background:none;border:0;color:var(--gold2);
+ font-size:26px;
+}
+.management{font-size:13px;color:#c5c9d2}
+main{max-width:950px;margin:auto;padding:20px}
+.welcome{text-align:center;margin:45px 0 25px}
+.welcome .symbol{font-size:36px;color:var(--gold)}
+.welcome h1{font-size:28px;font-weight:normal;letter-spacing:1px}
+.welcome p{color:var(--muted);font-size:14px}
+#chat{
+ min-height:200px;height:calc(100dvh - 350px);
+ overflow-y:auto;padding:10px 3px;
+}
+.msg{
+ max-width:85%;padding:14px 17px;border-radius:16px;
+ margin:14px 0;line-height:1.8;white-space:pre-wrap;
+ font-family:"Segoe UI",sans-serif;
+}
+.ai{background:var(--panel2);border:1px solid #343b4c}
+.user{
+ background:#3a3328;border:1px solid #806c48;
+ margin-left:auto;
+}
+.composerWrap{
+ position:sticky;bottom:10px;
+ background:#111725;border:1px solid #4b4a43;
+ border-radius:20px;padding:12px;
+ box-shadow:0 12px 40px #0008;
+}
+.composer{display:flex;align-items:center;gap:10px}
+.composer input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;font-size:15px;
+ padding:12px;
+}
+.iconBtn{
+ width:43px;height:43px;flex-shrink:0;
+ border:1px solid #555044;border-radius:50%;
+ background:#222a38;color:var(--gold2);
+ font-size:21px;
+}
+.send{background:var(--gold);color:#171717;border:0}
+.lang{font-size:12px;width:auto;padding:0 10px}
+#attachMenu{
+ display:none;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin-bottom:12px;
+}
+#attachMenu.show{display:grid}
+.attach{
+ border:1px solid #3c4658;background:#1b2332;
+ color:var(--text);border-radius:13px;
+ padding:13px 4px;font-size:12px;
+}
+.attach span{display:block;font-size:23px;margin-bottom:7px}
+#drawer{
+ position:fixed;z-index:10;top:0;left:0;
+ height:100%;width:300px;max-width:85vw;
+ background:#151b29;border-right:1px solid var(--gold);
+ transform:translateX(-105%);transition:.3s;
+ padding:22px;overflow:auto;
+}
+#drawer.open{transform:translateX(0)}
+#overlay{
+ display:none;position:fixed;inset:0;
+ background:#0009;z-index:9;
+}
+#overlay.show{display:block}
+.drawerHead{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:25px;
+ color:var(--gold2);
+}
+.menuItem{
+ display:block;width:100%;text-align:left;
+ border:1px solid #303a4d;background:#1d2636;
+ color:#eee;border-radius:11px;padding:14px;
+ margin:9px 0;
+}
+.panel{
+ display:none;background:#20283a;
+ padding:15px;border-radius:12px;margin-top:12px;
+}
+.panel.show{display:block}
+select{
+ width:100%;padding:11px;background:#151b29;
+ color:white;border:1px solid #5b5c59;border-radius:9px;
+ margin:8px 0;
+}
+.filePreview{font-size:12px;color:var(--gold2);padding:5px}
+.voiceScreen{
+ display:none;position:fixed;inset:0;z-index:20;
+ background:#0b101c;align-items:center;
+ justify-content:center;flex-direction:column;
+ text-align:center;
+}
+.voiceScreen.show{display:flex}
+.voiceOrb{
+ width:145px;height:145px;border-radius:50%;
+ background:radial-gradient(circle,#e8d2a4,#967744,#252638);
+ box-shadow:0 0 55px #c9a96e55;
+ animation:pulse 2s infinite;
+}
+@keyframes pulse{
+ 50%{transform:scale(1.09);box-shadow:0 0 85px #c9a96e99}
+}
+.voiceScreen button{margin-top:30px}
+#fileInput{display:none}
+footer{text-align:center;color:#687387;font-size:10px;padding:15px}
+@media(max-width:500px){
+ main{padding:12px}
+ .welcome{margin:30px 0 15px}
+ .welcome h1{font-size:23px}
+ #chat{height:calc(100dvh - 315px)}
+ #attachMenu{grid-template-columns:repeat(2,1fr)}
+ header{padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="headerLeft">
+  <button class="menuBtn" onclick="toggleMenu()">☰</button>
+  <span class="management">Management</span>
+ </div>
+ <div class="logo">AIMAX AI<small>INTELLIGENCE REDEFINED</small></div>
+</header>
+
+<div id="overlay" onclick="toggleMenu()"></div>
+
+<aside id="drawer">
+ <div class="drawerHead">
+  <b>AIMAX MANAGEMENT</b>
+  <button class="menuBtn" onclick="toggleMenu()">×</button>
+ </div>
+ <button class="menuItem" onclick="openPanel('history')">◷ &nbsp; Chat History</button>
+ <button class="menuItem" onclick="openPanel('settings')">⚙ &nbsp; Settings</button>
+ <button class="menuItem" onclick="openPanel('voiceSettings')">♫ &nbsp; Voice Settings</button>
+ <button class="menuItem" onclick="openPanel('languageSettings')">◎ &nbsp; Language</button>
+ <button class="menuItem" onclick="openPanel('account')">♙ &nbsp; Account</button>
+
+ <div id="history" class="panel">
+  <h3>Chat History</h3>
+  <p>No saved conversations yet.</p>
+ </div>
+ <div id="settings" class="panel">
+  <h3>Settings</h3>
+  <button class="menuItem" onclick="clearChat()">Clear current chat</button>
+ </div>
+ <div id="voiceSettings" class="panel">
+  <h3>Voice Settings</h3>
+  <label>Speech speed</label>
+  <select id="voiceSpeed">
+   <option value=".8">Slow</option>
+   <option value="1" selected>Normal</option>
+   <option value="1.2">Fast</option>
+  </select>
+  <button class="menuItem" onclick="testVoice()">Test voice</button>
+ </div>
+ <div id="languageSettings" class="panel">
+  <h3>Language</h3>
+  <select id="menuLang" onchange="setLanguage(this.value)">
+   <option value="en">English</option>
+   <option value="fa">فارسی</option>
+  </select>
+ </div>
+ <div id="account" class="panel">
+  <h3>Account</h3>
+  <p>Guest account</p>
+ </div>
+</aside>
+
+<main>
+ <div class="welcome">
+  <div class="symbol">✦</div>
+  <h1 id="welcomeTitle">What shall we create today?</h1>
+  <p id="welcomeText">Your ideas. Your intelligence. Your AIMAX.</p>
+ </div>
+
+ <div id="chat">
+  <div class="msg ai" id="welcomeMsg">
+   Welcome to AIMAX AI. How can I assist you today?
+  </div>
+ </div>
+
+ <div class="composerWrap">
+  <div id="attachMenu">
+   <button class="attach" onclick="chooseFile('image/*')"><span>▧</span>Image</button>
+   <button class="attach" onclick="chooseFile('video/*')"><span>▣</span>Video</button>
+   <button class="attach" onclick="chooseFile('audio/*')"><span>♫</span>Music</button>
+   <button class="attach" onclick="chooseFile('*/*')"><span>▤</span>File</button>
+  </div>
+
+  <div class="composer">
+   <button class="iconBtn" onclick="toggleAttach()">+</button>
+   <input id="message" placeholder="Ask anything..."
+   oninput="updateAction()"
+   onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="iconBtn lang" onclick="toggleLanguage()">EN ▾</button>
+   <button id="actionBtn" class="iconBtn" onclick="handleAction()">🎙</button>
+  </div>
+  <div id="filePreview" class="filePreview"></div>
+ </div>
+ <footer>AIMAX AI · Your intelligent creative space</footer>
+</main>
+
+<input id="fileInput" type="file" multiple hidden>
+
+<div id="voiceScreen" class="voiceScreen">
+ <div class="voiceOrb"></div>
+ <h2 id="voiceTitle">AIMAX Voice</h2>
+ <p id="voiceStatus">Listening...</p>
+ <button class="iconBtn" onclick="stopVoiceChat()">✕</button>
+</div>
+
+<script>
+let lang='en',files=[],recognition=null;
+let voiceActive=false;
+
+function toggleMenu(){
+ document.getElementById('drawer').classList.toggle('open');
+ document.getElementById('overlay').classList.toggle('show');
+}
+function openPanel(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+ document.getElementById(id).classList.add('show');
+}
+function toggleAttach(){
+ document.getElementById('attachMenu').classList.toggle('show');
+}
+function chooseFile(type){
+ const input=document.getElementById('fileInput');
+ input.accept=type;input.click();
+ document.getElementById('attachMenu').classList.remove('show');
+}
+document.getElementById('fileInput').addEventListener('change',function(){
+ files=Array.from(this.files);
+ document.getElementById('filePreview').textContent=
+ files.map(f=>'📎 '+f.name).join(' | ');
+});
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;div.textContent=text;
+ const chat=document.getElementById('chat');
+ chat.appendChild(div);chat.scrollTop=chat.scrollHeight;
+}
+function updateAction(){
+ const text=document.getElementById('message').value.trim();
+ document.getElementById('actionBtn').textContent=text?'➤':'🎙';
+}
+function handleAction(){
+ if(document.getElementById('message').value.trim())sendMessage();
+ else startRecording();
+}
+function sendMessage(){
+ const input=document.getElementById('message');
+ const text=input.value.trim();
+ if(!text&&!files.length)return;
+ if(text)addMessage(text,'user');
+ if(files.length)addMessage('📎 '+files.map(f=>f.name).join(', '),'user');
+ input.value='';files=[];
+ document.getElementById('fileInput').value='';
+ document.getElementById('filePreview').textContent='';
+ updateAction();
+ addMessage(lang==='fa'?
+ 'پیام دریافت شد. برای پاسخ هوشمند باید API متصل شود.':
+ 'Message received. Connect the AI API to receive an intelligent response.','ai');
+}
+function startRecording(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Speech recognition is not supported in this browser.');return;}
+ recognition=new SR();
+ recognition.lang=lang==='fa'?'fa-IR':'en-US';
+ recognition.interimResults=true;
+ recognition.onresult=e=>{
+  let t='';
+  for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+  document.getElementById('message').value=t;
+  updateAction();
+ };
+ recognition.start();
+}
+function startVoiceChat(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Speech recognition is not supported.');return;}
+ document.getElementById('voiceScreen').classList.add('show');
+ document.getElementById('voiceStatus').textContent='Listening...';
+ recognition=new SR();
+ recognition.lang=lang==='fa'?'fa-IR':'en-US';
+ recognition.continuous=true;
+ recognition.interimResults=true;
+ recognition.onresult=e=>{
+  let t='';
+  for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';
+  document.getElementById('voiceStatus').textContent=t;
+ };
+ recognition.start();voiceActive=true;
+}
+function stopVoiceChat(){
+ if(recognition)recognition.stop();
+ voiceActive=false;
+ document.getElementById('voiceScreen').classList.remove('show');
+}
+function testVoice(){
+ const u=new SpeechSynthesisUtterance(lang==='fa'?'سلام، به AIMAX خوش آمدید.':'Welcome to AIMAX AI.');
+ u.lang=lang==='fa'?'fa-IR':'en-US';
+ u.rate=Number(document.getElementById('voiceSpeed').value);
+ speechSynthesis.speak(u);
+}
+function clearChat(){
+ document.getElementById('chat').innerHTML='';
+ toggleMenu();
+}
+function setLanguage(v){
+ lang=v;
+ document.documentElement.lang=v;
+ document.documentElement.dir=v==='fa'?'rtl':'ltr';
+ document.querySelector('.lang').textContent=v==='fa'?'فا ▾':'EN ▾';
+ document.getElementById('message').placeholder=v==='fa'?'پیامت را بنویس...':'Ask anything...';
+ document.getElementById('welcomeTitle').textContent=v==='fa'?'امروز چه چیزی بسازیم؟':'What shall we create today?';
+ document.getElementById('welcomeText').textContent=v==='fa'?'ایده‌های تو، هوش تو، AIMAX تو':'Your ideas. Your intelligence. Your AIMAX.';
+ document.getElementById('menuLang').value=v;
+}
+function toggleLanguage(){setLanguage(lang==='en'?'fa':'en')}
+</script>
+</body>
+</html>
