@@ -275,9 +275,16 @@ function addMessage(text,type){
  chat.appendChild(div);chat.scrollTop=chat.scrollHeight;
 }
 function updateAction(){
- const text=document.getElementById('message').value.trim();
- document.getElementById('actionBtn').textContent=text?'➤':'🎙';
-}
+ const input = document.getElementById('message');
+ const button = document.getElementById('actionBtn');
+
+ if(input.value.trim().length > 0){
+  button.textContent = '➤';
+  button.title = 'Send message';
+ } else {
+  button.textContent = '🎙';
+  button.title = 'Record voice';
+ }
 function handleAction(){
  if(document.getElementById('message').value.trim())sendMessage();
  else startRecording();
