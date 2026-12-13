@@ -282,20 +282,47 @@ function handleAction(){
  if(document.getElementById('message').value.trim())sendMessage();
  else startRecording();
 }
-function sendMessage(){
- const input=document.getElementById('message');
- const text=input.value.trim();
- if(!text&&!files.length)return;
- if(text)addMessage(text,'user');
- if(files.length)addMessage('📎 '+files.map(f=>f.name).join(', '),'user');
- input.value='';files=[];
- document.getElementById('fileInput').value='';
- document.getElementById('filePreview').textContent='';
+async function sendMessage(){
+ const input = document.getElementById('message');
+ const text = input.value.trim();
+
+ if(!text && !files.length) return;
+
+ if(files.length){
+  addMessage('فعلاً ارسال فایل فعال نشده است.','ai');
+  return;
+ }
+
+ addMessage(text,'user');
+ input.value = '';
  updateAction();
- addMessage(lang==='fa'?
- 'پیام دریافت شد. برای پاسخ هوشمند باید API متصل شود.':
- 'Message received. Connect the AI API to receive an intelligent response.','ai');
-}
+
+ const loading = document.createElement('div');
+ loading.className = 'msg ai';
+ loading.textContent = lang === 'fa' ? 'در حال فکر کردن...' : 'Thinking...';
+
+ const chat = document.getElementById('chat');
+ chat.appendChild(loading);
+ chat.scrollTop = chat.scrollHeight;
+
+ try {
+  const response = await fetch('/api/chat', {
+   method: 'POST',
+   headers: {'Content-Type': 'application/json'},
+   body: JSON.stringify({message: text})
+  });
+
+  const data = await response.json();
+
+  loading.textContent = response.ok
+   ? data.reply
+   : (data.error || 'AI request failed.');
+
+ } catch(error) {
+  loading.textContent = lang === 'fa'
+   ? 'ارتباط با سرور برقرار نشد.'
+   : 'Could not connect to the server.';
+ }
 function startRecording(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){alert('Speech recognition is not supported in this browser.');return;}
